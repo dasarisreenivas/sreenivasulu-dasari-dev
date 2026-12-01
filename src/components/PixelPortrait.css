@@ -1,0 +1,33 @@
+.pixel-portrait {
+  position: relative;
+  width: min(100%, 420px);
+  aspect-ratio: 4 / 5;
+  margin: 22px auto 18px;
+  overflow: hidden;
+  isolation: isolate;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 87%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 87%, transparent 100%);
+}
+.pixel-portrait__image {
+  position: absolute;
+  inset: 3% 5%;
+  display: block;
+  width: 90%;
+  height: 94%;
+  opacity: 0;
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+.pixel-portrait__canvas {
+  position: fixed;
+  z-index: 80;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.pixel-portrait__canvas[hidden] { display: none; }
+@media (max-width: 600px) {
+  .pixel-portrait { width: min(100%, 380px); margin-block: 18px 16px; }
+}
