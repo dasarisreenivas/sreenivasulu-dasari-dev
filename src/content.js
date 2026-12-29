@@ -70,9 +70,9 @@ export const skillGroups = [
 ];
 
 export const education = [
-  { school: 'Mohan Babu University', qualification: 'B.Tech · Artificial Intelligence & Machine Learning', date: 'Aug 2022 — Apr 2026', location: 'Tirupati, Andhra Pradesh', grade: '9.35', gradeLabel: 'CGPA' },
-  { school: 'Narayana Junior College', qualification: 'Board of Intermediate Education, AP', date: 'Jun 2020 — May 2022', location: 'Anantapur, Andhra Pradesh', grade: '7.02', gradeLabel: 'CGPA' },
-  { school: 'Sri Chaitanya School', qualification: 'Secondary School of Education, AP', date: 'Jun 2019 — May 2020', location: 'Anantapur, Andhra Pradesh', grade: '10.00', gradeLabel: 'CGPA' },
+  { school: 'Mohan Babu University', brand: 'mbu', logo: '/images/mbu.webp', qualification: 'B.Tech · Artificial Intelligence & Machine Learning', date: 'Aug 2022 — Apr 2026', location: 'Tirupati, Andhra Pradesh', grade: '9.35', gradeLabel: 'CGPA' },
+  { school: 'Narayana Junior College', brand: 'narayana', logo: '/images/narayana.png', qualification: 'Board of Intermediate Education, AP', date: 'Jun 2020 — May 2022', location: 'Anantapur, Andhra Pradesh', grade: '7.02', gradeLabel: 'CGPA' },
+  { school: 'Sri Chaitanya School', brand: 'chaitanya', logo: '/images/chaitanya.png', qualification: 'Secondary School of Education, AP', date: 'Jun 2019 — May 2020', location: 'Anantapur, Andhra Pradesh', grade: '10.00', gradeLabel: 'CGPA' },
 ];
 
 export const coursework = ['Data Structures', 'Algorithm Analysis', 'DBMS', 'Artificial Intelligence', 'Deep Learning', 'OOP through Java'];

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { animate, motion, MotionConfig, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
+import { animate, motion, MotionConfig, useInView, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
 import { Github, Linkedin, Mail, Download, Copy, Check, X, Code2, Layers3, Sparkles, GraduationCap, Trophy, Phone, Pause, Play, Plus, Heart, FileText } from 'lucide-react';
 import SpotlightCard from './components/reactbits/SpotlightCard.jsx';
 import Magnet from './components/reactbits/Magnet.jsx';
@@ -8,7 +8,118 @@ import Hero from './components/Hero.jsx';
 import ProjectVisual from './components/ProjectVisual.jsx';
 import Navigation from './components/Navigation.jsx';
 import { profile, projects, skillGroups, education, coursework, filterProjects } from './content.js';
+import { mountBadges } from './components/badges.js';
 import './styles.css';
+
+
+// Code 39, numeric subset. Encode only the public attendance years.
+const bars = {
+  '*': 'nwnnwnwnn', 0:'nnnwwnwnn', 1:'wnnwnnnnw', 2:'nnwwnnnnw',
+  3:'wnwwnnnnn', 4:'nnnwwnnnw', 5:'wnnwwnnnn', 6:'nnwwwnnnn',
+  7:'nnnwnnwnw', 8:'wnnwnnwnn', 9:'nnwwnnwnn'
+};
+
+function AttendanceBarcode({ date }) {
+  const years = date.match(/\d{4}/g).join('');
+  let x = 10;
+  let path = '';
+  for (const digit of '*' + years + '*') {
+    [...bars[digit]].forEach((size, i) => {
+      const width = size === 'w' ? 3 : 1;
+      if (i % 2 === 0) path += `M${x} 0h${width}v24h-${width}Z`;
+      x += width;
+    });
+    x++;
+  }
+  return <svg aria-hidden="true" className="id-bars" viewBox={`0 0 ${x + 10} 24`} preserveAspectRatio="none"><path d={path}/></svg>;
+}
+
+function EducationRail({ paused }) {
+  const rail = useRef(null);
+  const visible = useInView(rail);
+  const scene = useRef(null);
+  React.useLayoutEffect(() => {
+    scene.current = mountBadges(rail.current);
+    return () => scene.current.dispose();
+  }, []);
+  useEffect(() => scene.current.playback(visible, paused), [visible, paused]);
+  function stepCard(event) {
+    if (event.target !== event.currentTarget || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    const viewport = event.currentTarget;
+    const step = (viewport.scrollWidth - viewport.clientWidth) / (education.length - 1);
+    if (!step) return;
+    event.preventDefault();
+    const current = Math.round(viewport.scrollLeft / step);
+    const next = current + (event.key === 'ArrowRight' ? 1 : -1);
+    viewport.scrollTo({ left: next * step, behavior: paused ? 'instant' : 'smooth' });
+  }
+  return <>
+    <div className="id-window" role="region" aria-label="Education cards" tabIndex={0} onKeyDown={stepCard}><div ref={rail} className="id-rail" data-paused={paused}>
+    {education.map(entry => (
+      <div key={entry.school} className="id-bay">
+          <svg className={`id-return badge-${entry.brand}`} aria-hidden="true">
+            <path id={`loop-${entry.brand}`}/>
+            <use href={`#loop-${entry.brand}`}/>
+            <defs>
+              <g id={`print-${entry.brand}`} fill="var(--paper)" stroke="none">
+                <rect width="60" height="20" rx="1"/>
+                <image href={entry.logo} x="1" y="1" width="58" height="18"/>
+              </g>
+            </defs>
+            {Array.from({ length: 9 }, (_, i) => (
+              <React.Fragment key={i}>
+                <g className="loop-logo">
+                  {i === 4 ? Array.from({ length: 24 }, (_, strip) => (
+                    <g key={strip} className="fold-strip">
+                      <svg width="2.7" height="20" y="-10" overflow="hidden"
+                        viewBox={`${strip * 2.5} 0 2.7 20`}>
+                        <use href={`#print-${entry.brand}`}/>
+                      </svg>
+                    </g>
+                  )) : <use href={`#print-${entry.brand}`} x="-30" y="-10"/>}
+                </g>
+                {i < 8 && <text>
+                  <textPath href={`#loop-${entry.brand}`} startOffset={`${2.5 + (i + .5) * 95 / 8}%`}
+                    textAnchor="middle" textLength="69" lengthAdjust="spacingAndGlyphs">
+                    {entry.school.toUpperCase()}
+                  </textPath>
+                </text>}
+              </React.Fragment>
+            ))}
+            <use className="loop-weave" href={`#loop-${entry.brand}`}/>
+          </svg>
+          <div className={`id-strap badge-${entry.brand}`} aria-hidden="true">
+            <span className="strap-logo"><img src={entry.logo} alt="" /></span>
+            <span className="strap-name">{entry.school}</span>
+            <canvas/><i className="strap-crimp"/>
+          </div>
+          <article tabIndex={paused ? -1 : 0} aria-label={entry.school} className={`id-sleeve badge-${entry.brand}`}>
+            <div className="id-print">
+              <header>
+                <img className="id-logo" src={entry.logo} alt="" />
+                <h4>{entry.school}</h4><p>{entry.location}</p>
+              </header>
+              <div className="id-band">Student Identity Card</div>
+              <div className="id-owner">
+                <img draggable={false} loading="lazy" src="/images/sreenivasulu-dasari-cutout.png" alt="" />
+                <div>
+                  <small>Name</small><strong>{profile.name}</strong>
+                  <small>Batch</small><span>{entry.date.match(/\d{4}/g).join(' – ')}</span>
+                </div>
+              </div>
+              <p className="id-course"><small>Programme</small>{entry.qualification}</p>
+              <footer>
+                <div><small>Study period</small><p>{entry.date}</p></div>
+                <div><b>{entry.grade}</b><small>{entry.gradeLabel}</small></div>
+              </footer>
+              <AttendanceBarcode date={entry.date}/>
+            </div>
+          </article>
+      </div>
+    ))}
+    </div></div>
+  </>;
+}
 
 const skillIcons = { code: Code2, layers: Layers3, sparkles: Sparkles, foundations: GraduationCap };
 const toolkitCards = [...skillGroups, { title: 'Foundations', icon: 'foundations', description: 'The core concepts behind every solution.', skills: coursework }];
@@ -200,7 +311,7 @@ function App() {
 
       <section className="section wrap toolkit-section" id="toolkit"><Reveal paused={paused}><div className="section-heading"><div><p className="eyebrow">MY TOOLKIT</p><h2>The tools behind<br/>the <span className="serif-word">thinking.</span></h2></div><p>A foundation in the fundamentals. <br/>Room for what comes next.</p></div></Reveal><ToolkitCarousel paused={paused}/></section>
 
-      <section className="section wrap journey-section" id="journey"><Reveal paused={paused}><div className="section-heading"><div><p className="eyebrow">LEARNING & MILESTONES</p><h2>Every step<br/>adds <span className="serif-word">something.</span></h2></div><p>A path shaped by study, <br/>experimentation, and teamwork.</p></div></Reveal><div className="journey-grid"><div className="education"><h3 className="column-label"><GraduationCap size={19}/> Education</h3>{education.map((entry, index) => <Reveal key={entry.school} paused={paused} delay={index * 0.05}><article className="education-item"><div className="timeline-point" aria-hidden="true"/><p className="education-date">{entry.date}</p><h4>{entry.school}</h4><p className="qualification">{entry.qualification}</p><div className="education-bottom"><span>{entry.location}</span><span className="grade"><strong>{entry.grade}</strong> {entry.gradeLabel}</span></div></article></Reveal>)}</div><div className="milestones"><h3 className="column-label"><Trophy size={19}/> Moments that matter</h3><Reveal paused={paused}><article className="achievement achievement-highlight"><span className="achievement-badge"><Trophy size={22}/></span><div><p className="eyebrow">INNOVATEX HACKATHON</p><h4>10th <span>out of 165+ teams</span></h4><p>Led a team through a challenge in collaboration, leadership, and problem solving.</p></div></article></Reveal><Reveal paused={paused} delay={0.05}><article className="achievement"><span className="achievement-badge"><FileText size={22}/></span><div><p className="eyebrow">RESEARCH RECOGNITION</p><h4>A new perspective, shared.</h4><p>Paper accepted for Springer conference proceedings at PCCDA, hosted virtually by Sejong University, South Korea.</p><button className="text-link" onClick={() => setSelected(projects[2])}>Explore the research <Plus size={16}/></button></div></article></Reveal><Reveal paused={paused} delay={0.1}><article className="achievement"><span className="achievement-badge"><Code2 size={22}/></span><div><p className="eyebrow">BUILD WITH INDIA</p><h4>Learning by showing up.</h4><p>Hackathon participation focused on problem solving and innovation.</p></div></article></Reveal></div></div></section>
+      <section className="section wrap journey-section" id="journey"><Reveal paused={paused}><div className="section-heading"><div><p className="eyebrow">LEARNING & MILESTONES</p><h2>Every step<br/>adds <span className="serif-word">something.</span></h2></div><p>A path shaped by study, <br/>experimentation, and teamwork.</p></div></Reveal><div className="journey-grid"><div className="education"><h3 className="column-label"><GraduationCap size={19}/> Education</h3><EducationRail paused={paused}/></div><div className="milestones"><h3 className="column-label"><Trophy size={19}/> Moments that matter</h3><Reveal paused={paused}><article className="achievement achievement-highlight"><span className="achievement-badge"><Trophy size={22}/></span><div><p className="eyebrow">INNOVATEX HACKATHON</p><h4>10th <span>out of 165+ teams</span></h4><p>Led a team through a challenge in collaboration, leadership, and problem solving.</p></div></article></Reveal><Reveal paused={paused} delay={0.05}><article className="achievement"><span className="achievement-badge"><FileText size={22}/></span><div><p className="eyebrow">RESEARCH RECOGNITION</p><h4>A new perspective, shared.</h4><p>Paper accepted for Springer conference proceedings at PCCDA, hosted virtually by Sejong University, South Korea.</p><button className="text-link" onClick={() => setSelected(projects[2])}>Explore the research <Plus size={16}/></button></div></article></Reveal><Reveal paused={paused} delay={0.1}><article className="achievement"><span className="achievement-badge"><Code2 size={22}/></span><div><p className="eyebrow">BUILD WITH INDIA</p><h4>Learning by showing up.</h4><p>Hackathon participation focused on problem solving and innovation.</p></div></article></Reveal></div></div></section>
 
       <section className="contact-section" id="contact"><div className="wrap"><Reveal paused={paused}><div className="contact-top"><p className="eyebrow">GOOD THINGS START WITH A CONVERSATION</p><Sparkles size={28}/></div><div className="contact-grid"><div><h2>Have something<br/>in <span className="serif-word">mind?</span></h2><p>A role, a collaboration, or an idea worth exploring. <br/>I’d love to hear about it.</p><div className="contact-actions"><Magnet disabled={paused} padding={20} magnetStrength={5} maxOffset={5}><a className="button button-dark" href={`mailto:${profile.email}`}><Mail size={19}/> Say hello</a></Magnet><button className="copy-button" onClick={copyEmail}>{copyState.startsWith('Email copied') ? <Check size={18}/> : <Copy size={18}/>} {copyState.startsWith('Email copied') ? 'Copied!' : 'Copy email'}</button></div><p className="copy-status" role="status">{copyState}</p></div><div className="contact-details"><a className="email-link" href={`mailto:${profile.email}`}>{profile.email}</a><a className="phone-link" href="tel:+919110772460"><Phone size={16}/> {profile.phone}</a><div className="contact-socials"><a href={profile.github} target="_blank" rel="noreferrer"><Github size={19}/> GitHub</a><a href={profile.linkedin} target="_blank" rel="noreferrer"><Linkedin size={19}/> LinkedIn</a><a href={profile.resume} download><Download size={19}/> Résumé</a></div></div></div></Reveal></div></section>
     </main>
