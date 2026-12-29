@@ -91,9 +91,10 @@ function EducationRail({ paused }) {
           <div className={`id-strap badge-${entry.brand}`} aria-hidden="true">
             <span className="strap-logo"><img src={entry.logo} alt="" /></span>
             <span className="strap-name">{entry.school}</span>
-            <canvas/><i className="strap-crimp"/>
+            <canvas/>
           </div>
           <article tabIndex={paused ? -1 : 0} aria-label={entry.school} className={`id-sleeve badge-${entry.brand}`}>
+            <div className="id-hardware" aria-hidden="true"><i className="strap-crimp"/></div>
             <div className="id-print">
               <header>
                 <img className="id-logo" src={entry.logo} alt="" />
@@ -252,10 +253,57 @@ function ToolkitCarousel({ paused }) {
   </div>;
 }
 
+// Smooth discrete mouse-wheel steps without taking over touch, trackpads,
+// horizontal card swipes or scrolling inside dialogs.
+function useWheelScroll(paused) {
+  useEffect(() => {
+    if (paused) return;
+    let frame = 0, target = 0, previous = 0, position = 0;
+    function stop() {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
+    function step(now) {
+      const factor = 1 - Math.exp(-Math.max(1, now - previous) / 72);
+      previous = now;
+      position += (target - position)*factor;
+      const done = Math.abs(target-position) < 1;
+      window.scrollTo({top:done ? target : position, behavior:'instant'});
+      frame = done ? 0 : requestAnimationFrame(step);
+    }
+    function wheel(event) {
+      if (!event.cancelable || event.defaultPrevented || event.ctrlKey || event.shiftKey ||
+          event.deltaX || event.target.closest('dialog,textarea,select') ||
+          (event.deltaMode === 0 && Math.abs(event.deltaY) < 80)) {
+        stop();
+        return;
+      }
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1;
+      const delta = event.deltaY * unit;
+      if (!frame || delta * (target - scrollY) < 0) target = scrollY;
+      target = Math.max(0,Math.min(document.documentElement.scrollHeight-innerHeight,target+delta));
+      event.preventDefault();
+      if (!frame) {
+        position = window.scrollY;
+        previous = performance.now();
+        frame = requestAnimationFrame(step);
+      }
+    }
+    const events = new AbortController();
+    window.addEventListener('wheel',wheel,{passive:false,signal:events.signal});
+    for (const type of ['pointerdown','keydown','touchstart','hashchange']) {
+      window.addEventListener(type,stop,{passive:true,signal:events.signal});
+    }
+    return () => { stop(); events.abort(); };
+  },[paused]);
+}
+
 function App() {
   const reducedMotion = useReducedMotion();
   const [manualPause, setManualPause] = useState(false);
   const paused = Boolean(reducedMotion || manualPause);
+  useWheelScroll(paused);
+  const [introRun, setIntroRun] = useState(0);
   const [heroStage, setHeroStage] = useState(() => {
     const atHome = !window.location.hash || window.location.hash === '#home';
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -264,6 +312,29 @@ function App() {
   const [category, setCategory] = useState('All work');
   const [selected, setSelected] = useState(null);
   const [copyState, setCopyState] = useState('');
+
+  useEffect(() => {
+    if (paused) return;
+    let frame;
+    function returnHome(event) {
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey ||
+          !event.target.closest('a[href="#home"]')) return;
+      cancelAnimationFrame(frame);
+      const deadline = performance.now() + 2500;
+      function replay(now) {
+        if (window.scrollY <= 1) {
+          setIntroRun(run => run + 1);
+          setHeroStage('backdrop');
+        } else if (now < deadline) frame = requestAnimationFrame(replay);
+      }
+      frame = requestAnimationFrame(replay);
+    }
+    document.addEventListener('click',returnHome);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener('click',returnHome);
+    };
+  }, [paused]);
 
   useEffect(() => {
     document.documentElement.dataset.paused = String(paused);
@@ -286,7 +357,7 @@ function App() {
     <Navigation paused={paused} visible={heroStage === 'settling' || heroStage === 'ready'}/>
 
     <main id="main">
-      <Hero paused={paused} stage={heroStage} onStageChange={setHeroStage}/>
+      <Hero key={introRun} paused={paused} stage={heroStage} onStageChange={setHeroStage}/>
 
       <div className="discipline-strip" aria-hidden="true"><div className="wrap discipline-inner"><span>FULL STACK DEVELOPMENT</span><i>✳</i><span>ARTIFICIAL INTELLIGENCE</span><i>✳</i><span>CREATIVE PROBLEM SOLVING</span><i>✳</i><span>CONTINUOUS LEARNING</span></div></div>
 
@@ -319,6 +390,19 @@ function App() {
     <footer className="footer wrap"><a href="#home" className="footer-name">Sreenivasulu Dasari<span>© {new Date().getFullYear()}</span></a><p>Built with curiosity. Made to keep evolving.</p><button className="motion-toggle" onClick={() => setManualPause(!manualPause)} disabled={Boolean(reducedMotion)} aria-pressed={paused} aria-label={reducedMotion ? 'Reduced motion enabled by your device' : manualPause ? 'Resume animations' : 'Pause animations'}>{paused ? <Play size={14}/> : <Pause size={14}/>} {reducedMotion ? 'Reduced motion' : manualPause ? 'Motion off' : 'Motion on'}</button></footer>
     {selected && <ProjectDialog key={selected.id} project={selected} paused={paused} onClose={() => setSelected(null)}/>}
   </MotionConfig>;
+}
+
+// A restored offset on a homepage reload trips the intro's scroll-to-skip
+// handler. Keep normal history restoration for Back/Forward and section URLs.
+if (performance.getEntriesByType('navigation')[0]?.type === 'reload' &&
+    (!location.hash || location.hash === '#home') &&
+    !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const restoration = history.scrollRestoration;
+  history.scrollRestoration = 'manual';
+  window.scrollTo({top:0,behavior:'instant'});
+  window.addEventListener('pageshow', () => {
+    requestAnimationFrame(() => { history.scrollRestoration = restoration; });
+  }, {once:true});
 }
 
 createRoot(document.getElementById('root')).render(<React.StrictMode><App/></React.StrictMode>);

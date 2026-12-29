@@ -54,7 +54,11 @@ export default function Hero({ paused, stage, onStageChange }) {
     greetingSlot.current.getBoundingClientRect();
     if (document.fonts) document.fonts.ready.then(measure);
     else measure();
-    return () => { disposed = true; };
+    window.addEventListener('resize', measure);
+    return () => {
+      disposed = true;
+      window.removeEventListener('resize', measure);
+    };
   }, []);
 
   useLayoutEffect(() => { if (settled) typeName(1); }, [settled, typeName]);
@@ -70,14 +74,12 @@ export default function Hero({ paused, stage, onStageChange }) {
     const onKey = event => { if (event.key === 'Escape' || event.key === 'Tab') skip(); };
     const onPreference = () => { if (reduced.matches) skip(); };
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', skip);
     window.addEventListener('keydown', onKey);
     reduced.addEventListener('change', onPreference);
     onScroll();
     onPreference();
     return () => {
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', skip);
       window.removeEventListener('keydown', onKey);
       reduced.removeEventListener('change', onPreference);
     };

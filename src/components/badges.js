@@ -1,6 +1,6 @@
 import { resolveContacts } from './badgeContacts.js';
 import { createFabric } from './fabric.js';
-import { Group, OrthographicCamera, Scene, MathUtils } from 'three';
+import { Group, OrthographicCamera, Scene, MathUtils, Vector3 } from 'three';
 import { CSS3DObject, CSS3DRenderer } from 'three/addons/renderers/CSS3DRenderer.js';
 
 const { clamp } = MathUtils;
@@ -9,6 +9,7 @@ function createBadge(element, index, scene) {
   const loop = element.querySelector('.id-return');
   const anchor = new Group();
   const clip = new Group();
+  const joint = new Vector3();
   const ribbon = new CSS3DObject(element.querySelector('.id-strap'));
   const card = new CSS3DObject(element.querySelector('.id-sleeve'));
   anchor.add(clip);
@@ -52,7 +53,7 @@ function createBadge(element, index, scene) {
   });
 
   return Object.assign(body, {
-    face, startDrag, crimp:ribbon.element.querySelector('.strap-crimp'),
+    face, startDrag, crimp:face.querySelector('.strap-crimp'),
     getPointerX() { return drag?.pointerX; },
     shiftDrag(distance) {
       drag.dx += distance;
@@ -107,7 +108,7 @@ function createBadge(element, index, scene) {
       const sin = Math.abs(Math.sin(rotation)), cos = Math.cos(rotation);
       body.extent = body.hw*cos + body.hh*sin + 2;
       const margin = body.hh*cos+body.hw*sin;
-      if (body.y<margin+29 || body.y>railHeight-margin-4) {
+      if (body.y<margin+46 || body.y>railHeight-margin-4) {
         body.y = clamp(body.y,margin+29,railHeight-margin-4);
         body.vy *= drag ? 0 : -.38;
       }
@@ -128,17 +129,19 @@ function createBadge(element, index, scene) {
       anchor.position.y = railHeight/2 - body.y;
       clip.rotation.set(.035*Math.sin(t+index),twist,rotation);
       // Allow the loop to slide along the rod rather than stretching across the page.
-      const pinX = body.x - (body.hh-10)*Math.sin(rotation)*Math.cos(twist);
-      const pinY = body.y - (body.hh-10)*Math.cos(rotation);
-      const slack = Math.max(0,pinY-12);
+      // Project the rigid clamp's center through the same rotation as the sleeve.
+      joint.set(0,body.hh+20,0).applyQuaternion(clip.quaternion);
+      const pinX = body.x + joint.x;
+      const pinY = body.y - joint.y;
+      const slack = Math.max(2,pinY-12);
       const dx = clamp(pinX-homeX,-slack*.85,slack*.85);
       const rodX = pinX-dx;
       loop.style.transform = 'translateX(' + (rodX-homeX) + 'px)';
-      const sx = dx/(length+6), sy = slack/(length+6);
+      const sx = dx/length, sy = slack/length;
       ribbon.matrix.set(
         1,-sx,0,rodX+sx*length/2,
         0,sy,0,railHeight/2-12-sy*length/2,
-        0,0,1,anchor.position.z+5,
+        0,0,1,-100,
         0,0,0,1
       );
       ribbon.matrixWorldNeedsUpdate = true;
