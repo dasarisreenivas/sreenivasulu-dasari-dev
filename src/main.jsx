@@ -1,13 +1,15 @@
+import ToolkitLine from './components/ToolkitLine.jsx';
+import Milestones from './components/Milestones.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { animate, motion, MotionConfig, useInView, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
-import { Github, Linkedin, Mail, Download, Copy, Check, X, Code2, Layers3, Sparkles, GraduationCap, Trophy, Phone, Pause, Play, Plus, Heart, FileText } from 'lucide-react';
+import { Github, Linkedin, Mail, Download, Copy, Check, X, Code2, Sparkles, GraduationCap, Phone, Pause, Play, Plus, Heart, FileText } from 'lucide-react';
 import SpotlightCard from './components/reactbits/SpotlightCard.jsx';
 import Magnet from './components/reactbits/Magnet.jsx';
 import Hero from './components/Hero.jsx';
 import ProjectVisual from './components/ProjectVisual.jsx';
 import Navigation from './components/Navigation.jsx';
-import { profile, projects, skillGroups, education, coursework, filterProjects } from './content.js';
+import { profile, projects, education, filterProjects } from './content.js';
 import { mountBadges } from './components/badges.js';
 import './styles.css';
 
@@ -122,8 +124,6 @@ function EducationRail({ paused }) {
   </>;
 }
 
-const skillIcons = { code: Code2, layers: Layers3, sparkles: Sparkles, foundations: GraduationCap };
-const toolkitCards = [...skillGroups, { title: 'Foundations', icon: 'foundations', description: 'The core concepts behind every solution.', skills: coursework }];
 
 function Reveal({ children, className = '', delay = 0, paused }) {
   return <motion.div className={className} initial={paused ? false : { opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.08 }} transition={{ duration: paused ? 0 : 0.55, delay, ease: [0.22, 1, 0.36, 1] }}>{children}</motion.div>;
@@ -221,36 +221,6 @@ function ProjectDialog({ project, onClose, paused }) {
       {['top-left', 'bottom-right', 'top-right', 'bottom-left'].map(corner => <OrigamiFlap key={corner} unfold={unfold} corner={corner} ratio={ratio}/>)}
     </motion.div>
   </motion.dialog>;
-}
-
-function ToolkitCarousel({ paused }) {
-  const [cardsPaused, setCardsPaused] = useState(false);
-
-  return <div className="toolkit-carousel" data-static={paused} data-paused={cardsPaused}>
-    <div className="toolkit-controls">
-      <span>Engineering, from the fundamentals up.</span>
-      <button className="toolkit-pause" onClick={() => setCardsPaused(value => !value)} aria-pressed={paused || cardsPaused} aria-controls="toolkit-cards" disabled={paused}>
-        {paused || cardsPaused ? <Play size={16}/> : <Pause size={16}/>}
-        {paused ? 'Motion off' : cardsPaused ? 'Resume cards' : 'Pause cards'}
-      </button>
-    </div>
-    <div className="toolkit-window" id="toolkit-cards">
-      <div className="toolkit-track">
-        {[0, 1].map(copy => <div className="toolkit-group" key={copy} role="list" aria-label={copy === 0 ? 'Toolkit' : undefined} aria-hidden={copy === 1 ? true : undefined}>
-          {toolkitCards.map(group => {
-            const Icon = skillIcons[group.icon];
-            return <div className="toolkit-item" role="listitem" key={group.title}>
-              <SpotlightCard className={`skill-card skill-${group.icon}`} spotlightColor="#d0ef8b" intensity={0.08} borderGlow={0.3} proximity={20} flare={false} smoothing={paused ? 0 : 0.3}>
-                <div className="skill-icon"><Icon size={25}/></div>
-                <h3>{group.title}</h3><p>{group.description}</p>
-                <div className="skill-tags">{group.skills.map(skill => <span key={skill}>{skill}</span>)}</div>
-              </SpotlightCard>
-            </div>;
-          })}
-        </div>)}
-      </div>
-    </div>
-  </div>;
 }
 
 // Smooth discrete mouse-wheel steps without taking over touch, trackpads,
@@ -380,9 +350,9 @@ function App() {
         <Reveal className="about-copy" paused={paused} delay={0.08}><p className="about-statement">I like the space where <br/><span>good engineering meets a meaningful problem.</span></p><p>My foundation is in Artificial Intelligence and Machine Learning at Mohan Babu University. My interests stretch across the stack: from responsive interfaces and Java backends to models that learn from more than one kind of signal.</p><p>I enjoy turning an idea into working software, understanding how the pieces connect, and making the next version better. Along the way, I use tools like ChatGPT, Codex, OpenCode, and Ollama to explore, learn, and build.</p><div className="about-values"><span><Code2 size={18}/> Build with intention</span><span><Sparkles size={18}/> Stay curious</span><span><Heart size={18}/> Learn together</span></div><a className="text-link" href={profile.resume} download><FileText size={18}/> Get the full résumé</a></Reveal>
       </div></section>
 
-      <section className="section wrap toolkit-section" id="toolkit"><Reveal paused={paused}><div className="section-heading"><div><p className="eyebrow">MY TOOLKIT</p><h2>The tools behind<br/>the <span className="serif-word">thinking.</span></h2></div><p>A foundation in the fundamentals. <br/>Room for what comes next.</p></div></Reveal><ToolkitCarousel paused={paused}/></section>
+      <section className="section wrap toolkit-section" id="toolkit"><Reveal paused={paused}><div className="section-heading"><div><p className="eyebrow">MY TOOLKIT</p><h2>The tools behind<br/>the <span className="serif-word">thinking.</span></h2></div><p>A foundation in the fundamentals. <br/>Room for what comes next.</p></div></Reveal><ToolkitLine paused={paused}/></section>
 
-      <section className="section wrap journey-section" id="journey"><Reveal paused={paused}><div className="section-heading"><div><p className="eyebrow">LEARNING & MILESTONES</p><h2>Every step<br/>adds <span className="serif-word">something.</span></h2></div><p>A path shaped by study, <br/>experimentation, and teamwork.</p></div></Reveal><div className="journey-grid"><div className="education"><h3 className="column-label"><GraduationCap size={19}/> Education</h3><EducationRail paused={paused}/></div><div className="milestones"><h3 className="column-label"><Trophy size={19}/> Moments that matter</h3><Reveal paused={paused}><article className="achievement achievement-highlight"><span className="achievement-badge"><Trophy size={22}/></span><div><p className="eyebrow">INNOVATEX HACKATHON</p><h4>10th <span>out of 165+ teams</span></h4><p>Led a team through a challenge in collaboration, leadership, and problem solving.</p></div></article></Reveal><Reveal paused={paused} delay={0.05}><article className="achievement"><span className="achievement-badge"><FileText size={22}/></span><div><p className="eyebrow">RESEARCH RECOGNITION</p><h4>A new perspective, shared.</h4><p>Paper accepted for Springer conference proceedings at PCCDA, hosted virtually by Sejong University, South Korea.</p><button className="text-link" onClick={() => setSelected(projects[2])}>Explore the research <Plus size={16}/></button></div></article></Reveal><Reveal paused={paused} delay={0.1}><article className="achievement"><span className="achievement-badge"><Code2 size={22}/></span><div><p className="eyebrow">BUILD WITH INDIA</p><h4>Learning by showing up.</h4><p>Hackathon participation focused on problem solving and innovation.</p></div></article></Reveal></div></div></section>
+      <section className="section wrap journey-section" id="journey"><Reveal paused={paused}><div className="section-heading"><div><p className="eyebrow">LEARNING & MILESTONES</p><h2>Every step<br/>adds <span className="serif-word">something.</span></h2></div><p>A path shaped by study, <br/>experimentation, and teamwork.</p></div></Reveal><div className="journey-grid"><div className="education"><h3 className="column-label"><GraduationCap size={19}/> Education</h3><EducationRail paused={paused}/></div><Milestones paused={paused} onResearch={() => setSelected(projects[2])}/></div></section>
 
       <section className="contact-section" id="contact"><div className="wrap"><Reveal paused={paused}><div className="contact-top"><p className="eyebrow">GOOD THINGS START WITH A CONVERSATION</p><Sparkles size={28}/></div><div className="contact-grid"><div><h2>Have something<br/>in <span className="serif-word">mind?</span></h2><p>A role, a collaboration, or an idea worth exploring. <br/>I’d love to hear about it.</p><div className="contact-actions"><Magnet disabled={paused} padding={20} magnetStrength={5} maxOffset={5}><a className="button button-dark" href={`mailto:${profile.email}`}><Mail size={19}/> Say hello</a></Magnet><button className="copy-button" onClick={copyEmail}>{copyState.startsWith('Email copied') ? <Check size={18}/> : <Copy size={18}/>} {copyState.startsWith('Email copied') ? 'Copied!' : 'Copy email'}</button></div><p className="copy-status" role="status">{copyState}</p></div><div className="contact-details"><a className="email-link" href={`mailto:${profile.email}`}>{profile.email}</a><a className="phone-link" href="tel:+919110772460"><Phone size={16}/> {profile.phone}</a><div className="contact-socials"><a href={profile.github} target="_blank" rel="noreferrer"><Github size={19}/> GitHub</a><a href={profile.linkedin} target="_blank" rel="noreferrer"><Linkedin size={19}/> LinkedIn</a><a href={profile.resume} download><Download size={19}/> Résumé</a></div></div></div></Reveal></div></section>
     </main>

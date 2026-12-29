@@ -64,8 +64,8 @@ export const projects = [
 ];
 
 export const skillGroups = [
-  { title: 'Languages & foundations', icon: 'code', description: 'The building blocks behind the work.', skills: ['Java', 'J2EE', 'Python', 'SQL', 'HTML', 'CSS', 'OOP'] },
-  { title: 'Web & backend', icon: 'layers', description: 'From the first click to the database.', skills: ['React', 'Spring Boot', 'Hibernate', 'REST APIs', 'Microservices', 'MySQL'] },
+  { title: 'Languages & OOP', icon: 'code', description: 'The building blocks behind the work.', skills: ['Java', 'Python', 'SQL', 'HTML', 'CSS', 'OOP'] },
+  { title: 'Web & backend', icon: 'layers', description: 'From the first click to the database.', skills: ['React', 'J2EE', 'Spring Boot', 'Hibernate', 'REST APIs', 'Microservices', 'MySQL'] },
   { title: 'AI & developer tools', icon: 'sparkles', description: 'A curious mind. A practical toolkit.', skills: ['ChatGPT', 'Codex', 'OpenCode', 'Ollama (Nemotron 3 Ultra)', 'VS Code', 'Eclipse', 'Google Colab', 'Git', 'GitHub'] },
 ];
 
