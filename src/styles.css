@@ -402,3 +402,61 @@ html::-webkit-scrollbar,.id-window::-webkit-scrollbar {display:none}
 @media (prefers-reduced-motion: reduce), print {
   .floating-word { transform: none !important; opacity: 1 !important; filter: none !important }
 }
+
+.contact-grid > div:first-child { container-type: inline-size; }
+.contact-grid .section-title {
+  font-size: min(5.5rem, 12cqw);
+  padding-block: .7em .55em;
+}
+.contact-grid .section-title > .about-word:nth-child(2) {
+  position: relative;
+  display: inline-block;
+}
+.contact-grid .section-title > .about-word:nth-child(2)::after {
+  content: "";
+  position: absolute;
+  width: 2.1em;
+  aspect-ratio: 2 / 3;
+  left: calc(100% - .57em);
+  top: -.6em;
+  background: url('/images/contact-lean.webp') center / contain no-repeat;
+  pointer-events: none;
+}
+@container (max-width: 490px) {
+  .contact-grid .section-title {
+    font-size: 16.5cqw;
+    padding-top: 0;
+  }
+  .contact-grid .section-title > .about-word:first-child { display: block; }
+}
+
+.contact-actions { padding-top: 56px; }
+.contact-actions .button-dark { position: relative; }
+.contact-actions .button-dark::before,
+.contact-actions .button-dark::after {
+  content: "";
+  position: absolute;
+  bottom: calc(100% - 1px);
+  width: min(124px, 92%);
+  aspect-ratio: 440 / 216;
+  background: url('/images/hello.webp') center / contain no-repeat;
+  pointer-events: none;
+}
+/* Split at the cuff so only the raised hand swings. */
+.contact-actions .button-dark::before {
+  clip-path: polygon(26% 0,100% 0,100% 100%,0 100%,0 44%,26% 44%);
+}
+.contact-actions .button-dark::after {
+  clip-path: inset(0 74% 52% 0);
+  transform-origin: 13.5% 46%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .contact-actions .button-dark::after {
+    animation: hello-wave 3.6s ease-in-out infinite;
+  }
+}
+@keyframes hello-wave {
+  0%, 40%, 100% { transform: rotate(0); }
+  8%, 24% { transform: rotate(-19deg); }
+  16%, 32% { transform: rotate(9deg); }
+}
