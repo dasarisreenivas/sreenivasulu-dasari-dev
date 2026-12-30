@@ -122,10 +122,10 @@ export default function Hero({ paused, stage, onStageChange }) {
                 animate={{ x: centered ? center?.greeting.x || 0 : 0, y: centered ? center?.greeting.y || 0 : 0, opacity: stage === 'backdrop' ? 0 : 1 }}
                 transition={{ x: travel, y: travel, opacity: { duration: settled ? 0 : 0.3, ease } }}>
                 <span className="hero-screen-reader">Hey, I’m {NAME}</span>
-                <span aria-hidden="true">Hey, I’m <strong className="hero-typed-name"><span className="hero-name-measure">{NAME}</span><span className="hero-name-typing" ref={typedName}/></strong></span>
+                <span aria-hidden="true" className="hero-shimmer">Hey, I’m <strong className="hero-typed-name"><span className="hero-name-measure">{NAME}</span><span className="hero-name-typing" ref={typedName}/></strong></span>
               </motion.span>
             </span><br/>
-            <span className="hero-bio hero-support">I connect full stack engineering with AI to turn<br className="desktop-break"/> complex problems into useful experiences.</span>
+            <span className="hero-bio hero-support hero-shimmer">I connect full stack engineering with AI to turn<br className="desktop-break"/> complex problems into useful experiences.</span>
           </p>
           <div className="hero-actions hero-support"><Magnet padding={24} magnetStrength={5} maxOffset={6} disabled={paused || !settled}><a className="button button-lime" href="#work">Explore my work <Layers3 size={18}/></a></Magnet><a className="button button-outline" href={profile.resume} download><Download size={19}/> Résumé</a></div>
           <div className="hero-socials hero-support"><a href={profile.github} target="_blank" rel="noreferrer"><Github size={17}/> GitHub</a><span className="social-divider"/><a href={profile.linkedin} target="_blank" rel="noreferrer"><Linkedin size={17}/> LinkedIn</a><span className="hero-location"><GraduationCap size={15}/> AI & ML · Mohan Babu University</span></div>
@@ -143,6 +143,5 @@ export default function Hero({ paused, stage, onStageChange }) {
         <div className="art-caption hero-detail"><span>Always learning. Always building.</span><span className="tiny-plus" aria-hidden="true">+</span></div>
       </div>
     </div>
-    <div className="hero-bottom hero-detail" inert={!settled}><span className="hero-footnote">A little engineering.<br/><span>A lot of possibility.</span></span><div className="hero-proof"><span><strong>9.35</strong> B.Tech CGPA</span><span><strong>3</strong> Featured projects</span><span><strong>AI + Web</strong> One curious mind</span></div><a href="#work" className="scroll-link">Scroll to explore <span className="scroll-track" aria-hidden="true"><i/></span></a></div>
   </section>;
 }

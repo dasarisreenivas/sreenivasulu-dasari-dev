@@ -10,6 +10,7 @@ export const profile = {
 export const projects = [
   {
     id: 'zingbite',
+    highlight: 'WebSockets keep shared orders in sync as friends add items to the cart.',
     name: 'ZingBite',
     category: 'Full stack',
     date: 'September 2025',
@@ -27,6 +28,7 @@ export const projects = [
   },
   {
     id: 'campus',
+    highlight: 'Students can ask for a code hint, debug an error or get feedback on a solution.',
     name: 'Campus Bridge',
     category: 'Full stack',
     date: 'January 2025',
@@ -44,6 +46,7 @@ export const projects = [
   },
   {
     id: 'research',
+    highlight: 'The paper was accepted for publication in the Springer proceedings of PCCDA.',
     name: 'Reading between the signals',
     fullName: 'Multimodal Depression Detection using Transformers',
     category: 'AI & research',

@@ -67,3 +67,10 @@
 @media(max-width:380px){.folio-nav-inner{width:calc(100% - 20px);gap:6px}.nav-end{gap:6px}.nav-explore-toggle{padding:0 10px;gap:7px}.nav-contact-fold{display:none}.nav-identity-copy strong{font-size:.8125rem}.nav-map{padding:20px}.nav-map-grid{gap:10px}.nav-map-tile{min-height:153px;padding:17px 13px}.nav-map-tile-label{font-size:1.45rem}.nav-map-tile-detail{font-size:.8125rem}.nav-map-title{font-size:1.5rem}.nav-map-top{margin-bottom:22px}}
 @media(prefers-reduced-motion:reduce){.folio-nav *{transition:none!important}}
 html[data-paused='true'] .folio-nav *,html[data-paused='true'] .nav-map *{transition:none!important}
+
+/* The intro uses transform, so scroll direction controls translate separately. */
+.folio-nav { transition: top .25s ease, translate .24s cubic-bezier(.23,1,.32,1) }
+.folio-nav[data-hidden="true"]:not(:has(:focus-visible)) {
+  translate: 0 calc(-100% - 32px - env(safe-area-inset-top));
+}
+html[data-paused="true"] .folio-nav { transition: none }

@@ -50,3 +50,23 @@
   .hero-portrait-slot { width: min(100%, 380px); margin-block: 18px 16px; }
   .hero-skip { bottom: 12px; right: 12px; }
 }
+
+@keyframes intro-shimmer {
+  from { background-position: 100% 50% }
+  65%, to { background-position: 0% 50% }
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  @supports (background-clip: text) {
+    html:not([data-paused="true"]) .hero[data-intro-stage="ready"] .hero-shimmer {
+      display: inline-block;
+      background-image: linear-gradient(105deg, #c4c5cc 36%, var(--lilac) 44%, #fff 50%, var(--lime) 56%, #c4c5cc 64%);
+      background-size: 300% 100%;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: intro-shimmer 5.5s linear infinite;
+    }
+    html:not([data-paused="true"]) .hero[data-intro-stage="ready"] .hero-name-measure { visibility: visible }
+    html:not([data-paused="true"]) .hero[data-intro-stage="ready"] .hero-name-typing { display: none }
+    html:not([data-paused="true"]) .hero[data-intro-stage="ready"] .hero-bio { animation-delay: .35s }
+  }
+}

@@ -16,6 +16,7 @@ const sectionIds = ['home', ...items.map(item => item.id), 'contact'];
 export default function Navigation({ paused, visible = true }) {
   const [active, setActive] = useState('home');
   const [preview, setPreview] = useState(null);
+  const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const brand = useRef(null);
@@ -24,6 +25,7 @@ export default function Navigation({ paused, visible = true }) {
 
   useEffect(() => {
     let frame = 0;
+    let anchor = window.scrollY;
     const sections = sectionIds.map(id => document.getElementById(id));
     function update() {
       frame = 0;
@@ -34,7 +36,15 @@ export default function Navigation({ paused, visible = true }) {
       const distance = document.documentElement.scrollHeight - window.innerHeight;
       if (distance > 0 && window.scrollY >= distance - 4) current = 'contact';
       setActive(current);
-      setScrolled(window.scrollY > 32);
+      const y = Math.max(0, Math.min(window.scrollY, distance));
+      setScrolled(y > 32);
+      if (y < 100 || y < anchor - 8) {
+        setHidden(false);
+        anchor = y;
+      } else if (y > anchor + 24) {
+        setHidden(true);
+        anchor = y;
+      }
     }
     function schedule() { if (!frame) frame = requestAnimationFrame(update); }
     update();
@@ -72,7 +82,7 @@ export default function Navigation({ paused, visible = true }) {
   }, [menuOpen]);
 
   return <>
-    <motion.header className="folio-nav" data-scrolled={scrolled} inert={!visible} aria-hidden={!visible} initial={paused ? false : { opacity: 0, y: -18 }} animate={{ opacity: visible ? 1 : 0, y: visible ? 0 : -18 }} transition={{ duration: paused ? 0 : 0.9, ease: [0.4, 0, 0.2, 1] }}>
+    <motion.header className="folio-nav" data-scrolled={scrolled} data-hidden={hidden && !menuOpen} onFocusCapture={() => setHidden(false)} inert={!visible} aria-hidden={!visible} initial={paused ? false : { opacity: 0, y: -18 }} animate={{ opacity: visible ? 1 : 0, y: visible ? 0 : -18 }} transition={{ duration: paused ? 0 : 0.9, ease: [0.4, 0, 0.2, 1] }}>
       <div className="folio-nav-inner">
         <a ref={brand} className="nav-identity" href="#home" aria-label="Sreenivasulu Dasari, home">
           <span className="nav-mark-wrap"><NavigationMark/></span>

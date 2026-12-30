@@ -3,11 +3,12 @@ import Milestones from './components/Milestones.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { animate, motion, MotionConfig, useInView, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
-import { Github, Linkedin, Mail, Download, Copy, Check, X, Code2, Sparkles, GraduationCap, Phone, Pause, Play, Plus, Heart, FileText } from 'lucide-react';
+import { Radio, CodeXml, BookOpen, Github, Linkedin, Mail, Download, Copy, Check, X, Code2, Sparkles, GraduationCap, Phone, Pause, Play, Plus, Heart, FileText } from 'lucide-react';
 import SpotlightCard from './components/reactbits/SpotlightCard.jsx';
 import Magnet from './components/reactbits/Magnet.jsx';
 import Hero from './components/Hero.jsx';
-import ProjectVisual from './components/ProjectVisual.jsx';
+import ProjectReel from './components/ProjectReel.jsx';
+import './components/ProjectVisual.css';
 import Navigation from './components/Navigation.jsx';
 import { profile, projects, education, filterProjects } from './content.js';
 import { mountBadges } from './components/badges.js';
@@ -129,6 +130,49 @@ function Reveal({ children, className = '', delay = 0, paused }) {
   return <motion.div className={className} initial={paused ? false : { opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.08 }} transition={{ duration: paused ? 0 : 0.55, delay, ease: [0.22, 1, 0.36, 1] }}>{children}</motion.div>;
 }
 
+const disciplines = ['Full stack development', 'Artificial intelligence', 'Creative problem solving', 'Continuous learning'];
+
+function DisciplineStrip() {
+  return <div className="discipline-strip" aria-hidden="true">
+    <div className="discipline-track">
+      {[0, 1].map(copy => <div key={copy} className="discipline-inner">
+        {disciplines.map(name => <React.Fragment key={name}><span>{name}</span><i>✳</i></React.Fragment>)}
+      </div>)}
+    </div>
+  </div>;
+}
+
+function Magnify({ children }) {
+  return children.split(/(\s+)/).map((word, index) =>
+    index % 2 ? word : <span className="about-word" key={index}>{word}</span>
+  );
+}
+
+function SectionTitle({ firstLine, lead, accent, paused }) {
+  return <h2 className="section-title">
+    {firstLine && <><Magnify>{firstLine}</Magnify><br/></>}
+    <Magnify>{lead}</Magnify>{' '}
+    <motion.span className="serif-word"
+      initial={paused ? false : { clipPath: 'inset(-12% 105% -15% -5%)' }}
+      whileInView={{ clipPath: 'inset(-25% -18% -25% -18%)' }}
+      viewport={{ once: true }}
+      transition={{ duration: paused ? 0 : .85, delay: paused ? 0 : .2, ease: [.23,1,.32,1] }}>
+      <Magnify>{accent}</Magnify>
+    </motion.span>
+  </h2>;
+}
+
+function AboutCharacter({ paused }) {
+  const desk = useRef(null);
+  const visible = useInView(desk, { amount: .1 });
+  return <figure ref={desk} className="about-desk" data-playing={visible && !paused}>
+    <div className="about-character" aria-hidden="true">
+      <img src="/images/about-developer.webp" loading="lazy" alt=""/>
+    </div>
+    <figcaption><Magnify>A builder’s mindset.</Magnify><br/><Magnify>A learner’s perspective.</Magnify></figcaption>
+  </figure>;
+}
+
 function OrigamiFlap({ unfold, corner, ratio }) {
   const firstPair = corner === 'top-left' || corner === 'bottom-right';
   const start = firstPair ? 0.06 : 0.2;
@@ -139,6 +183,14 @@ function OrigamiFlap({ unfold, corner, ratio }) {
   return <motion.div className={`origami-flap origami-${corner}`} style={{ transform }}>
     <motion.span className="origami-face" style={{ backgroundColor }}/>
   </motion.div>;
+}
+
+function ProjectHighlight({ project }) {
+  const Icon = { zingbite: Radio, campus: CodeXml, research: BookOpen }[project.id];
+  return <p className="project-highlight">
+    <Icon size={18} aria-hidden="true" />
+    {project.highlight}
+  </p>;
 }
 
 function ProjectDialog({ project, onClose, paused }) {
@@ -209,7 +261,7 @@ function ProjectDialog({ project, onClose, paused }) {
       <div className="dialog-top"><span className="eyebrow">{project.category} / {project.date}</span><button ref={closeButton} autoFocus className="icon-button" aria-label="Close project details" onClick={requestClose}><X size={21}/></button></div>
       <h2 id="project-dialog-title">{project.fullName || project.name}</h2>
       <p className="dialog-lead">{project.overview}</p>
-      <div className="dialog-visual"><ProjectVisual kind={project.id}/><span className="concept-label">Concept visual</span></div>
+      <div className="dialog-visual"><ProjectReel kind={project.id} paused={paused}/></div>
       {project.details.map(([title, body]) => <section className="project-detail" key={title}><h3>{title}</h3><p>{body}</p></section>)}
       <div className="tags dialog-tags">{project.stack.map(tag => <span key={tag}>{tag}</span>)}</div>
       {project.note && <p className="research-note">{project.note}</p>}
@@ -234,7 +286,7 @@ function useWheelScroll(paused) {
       frame = 0;
     }
     function step(now) {
-      const factor = 1 - Math.exp(-Math.max(1, now - previous) / 72);
+      const factor = 1 - Math.exp(-Math.max(1, now - previous) / 115);
       previous = now;
       position += (target - position)*factor;
       const done = Math.abs(target-position) < 1;
@@ -243,8 +295,8 @@ function useWheelScroll(paused) {
     }
     function wheel(event) {
       if (!event.cancelable || event.defaultPrevented || event.ctrlKey || event.shiftKey ||
-          event.deltaX || event.target.closest('dialog,textarea,select') ||
-          (event.deltaMode === 0 && Math.abs(event.deltaY) < 80)) {
+          Math.abs(event.deltaX) >= Math.abs(event.deltaY) || event.target.closest('dialog,textarea,select') ||
+          (event.deltaMode === 0 && Math.abs(event.deltaY) < 40)) {
         stop();
         return;
       }
@@ -321,6 +373,10 @@ function App() {
     catch { setCopyState('Select the email address below to copy it, or use “Say hello”.'); }
   }
 
+  const aboutReveal = {
+    hidden: { opacity: 0, transform: 'translateY(12px)' },
+    shown: { opacity: 1, transform: 'translateY(0)', transition: { duration: paused ? 0 : .5, ease: [.23,1,.32,1] } }
+  };
   const visibleProjects = filterProjects(category);
   return <MotionConfig reducedMotion="user">
     <a href="#main" className="skip-link">Skip to content</a>
@@ -329,32 +385,47 @@ function App() {
     <main id="main">
       <Hero key={introRun} paused={paused} stage={heroStage} onStageChange={setHeroStage}/>
 
-      <div className="discipline-strip" aria-hidden="true"><div className="wrap discipline-inner"><span>FULL STACK DEVELOPMENT</span><i>✳</i><span>ARTIFICIAL INTELLIGENCE</span><i>✳</i><span>CREATIVE PROBLEM SOLVING</span><i>✳</i><span>CONTINUOUS LEARNING</span></div></div>
+      <DisciplineStrip/>
 
-      <section className="section wrap work-section" id="work">
-        <Reveal paused={paused}><div className="section-heading"><div><p className="eyebrow">SELECTED WORK</p><h2>Ideas, made <span className="serif-word">real.</span></h2></div><p>Different challenges. The same curiosity. <br/>A few things I’ve put my thinking into.</p></div></Reveal>
+      <section className="section work-section" id="work">
+        <div className="wrap">
+        <Reveal paused={paused}><div className="section-heading"><div><p className="eyebrow">SELECTED WORK</p><SectionTitle lead="Ideas, made" accent="real." paused={paused}/></div><p>Different challenges. The same curiosity. <br/>A few things I’ve put my thinking into.</p></div></Reveal>
         <div className="filter-row"><div className="project-filters" role="group" aria-label="Filter projects">{['All work', 'Full stack', 'AI & research'].map(filter => <button key={filter} className={category === filter ? 'filter active' : 'filter'} aria-pressed={category === filter} onClick={() => setCategory(filter)}>{filter}<span>{filterProjects(filter).length}</span></button>)}</div><span className="project-count" role="status">{visibleProjects.length} {visibleProjects.length === 1 ? 'project' : 'projects'} to explore</span></div>
+        </div>
         <div className="projects-grid">
-          {visibleProjects.map((project, index) => <Reveal key={project.id} paused={paused} className={`project-wrap ${project.id === 'zingbite' ? 'featured' : ''}`} delay={index * 0.05}>
-            <SpotlightCard className={`project-card project-${project.id}`} spotlightColor="#c1a7ff" intensity={0.1} borderGlow={0.35} proximity={30} flare={false} smoothing={paused ? 0 : 0.3} style={{ '--spotlight-card-surface': '#18191b', '--spotlight-card-border': '#303135' }}>
-              <div className="project-visual"><ProjectVisual kind={project.id}/><span className="concept-label">Concept visual</span></div>
-              <div className="project-copy"><div className="project-meta"><span>{project.category}</span><span>{project.date}</span></div><h3>{project.name}</h3><p className="project-kicker">{project.kicker}</p><p className="project-description">{project.description}</p><div className="tags">{project.tags.map(tag => <span key={tag}>{tag}</span>)}</div><div className="project-actions"><button className="text-button" aria-label={`Explore ${project.name}`} onClick={() => setSelected(project)}>Explore project <Plus size={18}/></button><a href={project.github} className="icon-button" aria-label={`${project.name} source on GitHub`} target="_blank" rel="noreferrer"><Github size={20}/></a></div></div>
+          {visibleProjects.map((project, index) => <Reveal key={project.id} paused={paused} className="project-wrap featured" delay={index * 0.05}>
+            <SpotlightCard className={`project-card project-${project.id}`} spotlightColor="#c1a7ff" intensity={0.1} borderGlow={0} proximity={30} flare={false} smoothing={paused ? 0 : 0.3} style={{ '--spotlight-card-surface': '#18191b', '--spotlight-card-border': 'transparent' }}>
+              <div className="project-media">
+                <ProjectReel kind={project.id} paused={paused || Boolean(selected)}/>
+                <ProjectHighlight project={project}/>
+              </div>
+              <div className="project-copy"><div className="project-meta"><span>{project.category}</span><span>{project.date}</span></div><h3>{project.name}</h3><p className="project-kicker">{project.kicker}</p><p className="project-description">{project.description}</p><div className="tags">{project.tags.map(tag => <span key={tag}>{tag}</span>)}</div><div className="project-actions"><button className="text-button" aria-label={`Explore ${project.name}`} onClick={() => setSelected(project)}>Explore project <Plus size={18}/><img className="explore-guide" src="/images/explore.png" loading="lazy" alt=""/></button><a href={project.github} className="icon-button" aria-label={`${project.name} source on GitHub`} target="_blank" rel="noreferrer"><Github size={20}/></a></div>
+                <ProjectHighlight project={project}/>
+              </div>
             </SpotlightCard>
           </Reveal>)}
         </div>
         <div className="work-footer"><span>More experiments, commits, and ideas live on GitHub.</span><a className="text-link" href={profile.github} target="_blank" rel="noreferrer"><Github size={17}/> Visit my GitHub</a></div>
       </section>
 
-      <section className="about-section" id="about"><div className="wrap about-grid">
-        <Reveal className="about-intro" paused={paused}><p className="eyebrow">THE PERSON BEHIND THE CODE</p><h2>Curiosity is<br/>my <span className="serif-word">constant.</span></h2><div className="about-mark" aria-hidden="true"><span>SD</span><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="83" fill="none" stroke="currentColor" strokeDasharray="2 12"/><path d="M12 100h24m128 0h24M100 12v24m0 128v24" stroke="currentColor"/></svg></div><p className="about-mark-caption">A builder’s mindset.<br/>A learner’s perspective.</p></Reveal>
-        <Reveal className="about-copy" paused={paused} delay={0.08}><p className="about-statement">I like the space where <br/><span>good engineering meets a meaningful problem.</span></p><p>My foundation is in Artificial Intelligence and Machine Learning at Mohan Babu University. My interests stretch across the stack: from responsive interfaces and Java backends to models that learn from more than one kind of signal.</p><p>I enjoy turning an idea into working software, understanding how the pieces connect, and making the next version better. Along the way, I use tools like ChatGPT, Codex, OpenCode, and Ollama to explore, learn, and build.</p><div className="about-values"><span><Code2 size={18}/> Build with intention</span><span><Sparkles size={18}/> Stay curious</span><span><Heart size={18}/> Learn together</span></div><a className="text-link" href={profile.resume} download><FileText size={18}/> Get the full résumé</a></Reveal>
+      <section className="about-section" id="about">
+        <div className="wrap about-grid">
+        <Reveal className="about-intro" paused={paused}>
+          <p className="eyebrow"><Magnify>THE PERSON BEHIND THE CODE</Magnify></p>
+          <SectionTitle firstLine="Curiosity is" lead="my" accent="constant." paused={paused}/>
+          <AboutCharacter paused={paused}/>
+        </Reveal>
+        <motion.div className="about-copy" initial={paused ? false : "hidden"} whileInView="shown" viewport={{ once: true, amount: .08 }}
+          variants={{ shown: { transition: { staggerChildren: paused ? 0 : .075 } } }}><motion.p variants={aboutReveal} className="about-statement"><Magnify>I like the space where</Magnify> <br/><span><Magnify>good engineering meets a meaningful problem.</Magnify></span></motion.p><motion.p variants={aboutReveal}><Magnify>My foundation is in Artificial Intelligence and Machine Learning at Mohan Babu University. My interests stretch across the stack: from responsive interfaces and Java backends to models that learn from more than one kind of signal.</Magnify></motion.p><motion.p variants={aboutReveal}><Magnify>I enjoy turning an idea into working software, understanding how the pieces connect, and making the next version better. Along the way, I use tools like ChatGPT, Codex, OpenCode, and Ollama to explore, learn, and build.</Magnify></motion.p><motion.div variants={aboutReveal} className="about-values"><span><Code2 size={18}/> <span><Magnify>Build with intention</Magnify></span></span><span><Sparkles size={18}/> <span><Magnify>Stay curious</Magnify></span></span><span><Heart size={18}/> <span><Magnify>Learn together</Magnify></span></span></motion.div><motion.a variants={aboutReveal} className="text-link about-resume" href={profile.resume} download>
+            <span aria-hidden="true"><FileText size={18}/><Download size={18}/></span> Get the full résumé
+          </motion.a></motion.div>
       </div></section>
 
-      <section className="section wrap toolkit-section" id="toolkit"><Reveal paused={paused}><div className="section-heading"><div><p className="eyebrow">MY TOOLKIT</p><h2>The tools behind<br/>the <span className="serif-word">thinking.</span></h2></div><p>A foundation in the fundamentals. <br/>Room for what comes next.</p></div></Reveal><ToolkitLine paused={paused}/></section>
+      <section className="section wrap toolkit-section" id="toolkit"><Reveal paused={paused}><div className="section-heading"><div><p className="eyebrow">MY TOOLKIT</p><SectionTitle firstLine="The tools behind" lead="the" accent="thinking." paused={paused}/></div><p>A foundation in the fundamentals. <br/>Room for what comes next.</p></div></Reveal><ToolkitLine paused={paused}/></section>
 
-      <section className="section wrap journey-section" id="journey"><Reveal paused={paused}><div className="section-heading"><div><p className="eyebrow">LEARNING & MILESTONES</p><h2>Every step<br/>adds <span className="serif-word">something.</span></h2></div><p>A path shaped by study, <br/>experimentation, and teamwork.</p></div></Reveal><div className="journey-grid"><div className="education"><h3 className="column-label"><GraduationCap size={19}/> Education</h3><EducationRail paused={paused}/></div><Milestones paused={paused} onResearch={() => setSelected(projects[2])}/></div></section>
+      <section className="section wrap journey-section" id="journey"><Reveal paused={paused}><div className="section-heading"><div><p className="eyebrow">LEARNING & MILESTONES</p><SectionTitle firstLine="Every step" lead="adds" accent="something." paused={paused}/></div><p>A path shaped by study, <br/>experimentation, and teamwork.</p></div></Reveal><div className="journey-grid"><div className="education"><h3 className="column-label"><GraduationCap size={19}/> Education</h3><EducationRail paused={paused}/></div><Milestones paused={paused} onResearch={() => setSelected(projects[2])}/></div></section>
 
-      <section className="contact-section" id="contact"><div className="wrap"><Reveal paused={paused}><div className="contact-top"><p className="eyebrow">GOOD THINGS START WITH A CONVERSATION</p><Sparkles size={28}/></div><div className="contact-grid"><div><h2>Have something<br/>in <span className="serif-word">mind?</span></h2><p>A role, a collaboration, or an idea worth exploring. <br/>I’d love to hear about it.</p><div className="contact-actions"><Magnet disabled={paused} padding={20} magnetStrength={5} maxOffset={5}><a className="button button-dark" href={`mailto:${profile.email}`}><Mail size={19}/> Say hello</a></Magnet><button className="copy-button" onClick={copyEmail}>{copyState.startsWith('Email copied') ? <Check size={18}/> : <Copy size={18}/>} {copyState.startsWith('Email copied') ? 'Copied!' : 'Copy email'}</button></div><p className="copy-status" role="status">{copyState}</p></div><div className="contact-details"><a className="email-link" href={`mailto:${profile.email}`}>{profile.email}</a><a className="phone-link" href="tel:+919110772460"><Phone size={16}/> {profile.phone}</a><div className="contact-socials"><a href={profile.github} target="_blank" rel="noreferrer"><Github size={19}/> GitHub</a><a href={profile.linkedin} target="_blank" rel="noreferrer"><Linkedin size={19}/> LinkedIn</a><a href={profile.resume} download><Download size={19}/> Résumé</a></div></div></div></Reveal></div></section>
+      <section className="contact-section" id="contact"><div className="wrap"><Reveal paused={paused}><div className="contact-top"><p className="eyebrow">GOOD THINGS START WITH A CONVERSATION</p><Sparkles size={28}/></div><div className="contact-grid"><div><SectionTitle firstLine="Have something" lead="in" accent="mind?" paused={paused}/><p>A role, a collaboration, or an idea worth exploring. <br/>I’d love to hear about it.</p><div className="contact-actions"><Magnet disabled={paused} padding={20} magnetStrength={5} maxOffset={5}><a className="button button-dark" href={`mailto:${profile.email}`}><Mail size={19}/> Say hello</a></Magnet><button className="copy-button" onClick={copyEmail}>{copyState.startsWith('Email copied') ? <Check size={18}/> : <Copy size={18}/>} {copyState.startsWith('Email copied') ? 'Copied!' : 'Copy email'}</button></div><p className="copy-status" role="status">{copyState}</p></div><div className="contact-details"><a className="email-link" href={`mailto:${profile.email}`}>{profile.email}</a><a className="phone-link" href="tel:+919110772460"><Phone size={16}/> {profile.phone}</a><div className="contact-socials"><a href={profile.github} target="_blank" rel="noreferrer"><Github size={19}/> GitHub</a><a href={profile.linkedin} target="_blank" rel="noreferrer"><Linkedin size={19}/> LinkedIn</a><a href={profile.resume} download><Download size={19}/> Résumé</a></div></div></div></Reveal></div></section>
     </main>
 
     <footer className="footer wrap"><a href="#home" className="footer-name">Sreenivasulu Dasari<span>© {new Date().getFullYear()}</span></a><p>Built with curiosity. Made to keep evolving.</p><button className="motion-toggle" onClick={() => setManualPause(!manualPause)} disabled={Boolean(reducedMotion)} aria-pressed={paused} aria-label={reducedMotion ? 'Reduced motion enabled by your device' : manualPause ? 'Resume animations' : 'Pause animations'}>{paused ? <Play size={14}/> : <Pause size={14}/>} {reducedMotion ? 'Reduced motion' : manualPause ? 'Motion off' : 'Motion on'}</button></footer>
