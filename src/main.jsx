@@ -134,11 +134,67 @@ function Reveal({ children, className = '', delay = 0, paused }) {
 
 const disciplines = ['Full stack development', 'Artificial intelligence', 'Creative problem solving', 'Continuous learning'];
 
-function DisciplineStrip() {
-  return <div className="discipline-strip" aria-hidden="true">
+function DisciplineStrip({ paused }) {
+  const ribbon = useRef(null);
+  const visible = useInView(ribbon);
+  const travel = useRef(0);
+
+  useEffect(() => {
+    if (paused || !visible) return;
+    const root = ribbon.current;
+    const track = root.firstElementChild;
+    const copy = track.firstElementChild;
+    const fine = matchMedia('(hover: hover) and (pointer: fine)');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let width, period, frame;
+    let last = performance.now(), previousY = window.scrollY, speed = 1;
+    function measure() {
+      width = copy.getBoundingClientRect().width;
+      period = parseFloat(getComputedStyle(root).getPropertyValue('--edge-period'));
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(copy);
+    observer.observe(root);
+    measure();
+    function tick(now) {
+      const dt = Math.min(64, Math.max(0, now - last));
+      last = now;
+      const y = window.scrollY;
+      const velocity = Math.abs(y - previousY) / Math.max(dt, 1);
+      previousY = y;
+      const hover = fine.matches && root.matches(':hover');
+      const target = hover ? .22 : 1 + Math.min(2.5, velocity * 1.6);
+      speed += (target - speed) * (1 - Math.exp(-dt / 210));
+      // Wrap independently so a text loop never resets the stitch phase.
+      travel.current += width * dt * speed / 20000;
+      track.style.transform = `translate3d(${-(travel.current % width)}px,0,0)`;
+      root.style.setProperty('--edge-offset', `${-(travel.current * .6 % period)}px`);
+      frame = requestAnimationFrame(tick);
+    }
+    function syncMotion() {
+      cancelAnimationFrame(frame);
+      if (reduced.matches) return;
+      last = performance.now();
+      previousY = window.scrollY;
+      frame = requestAnimationFrame(tick);
+    }
+    reduced.addEventListener('change', syncMotion);
+    syncMotion();
+    return () => {
+      reduced.removeEventListener('change', syncMotion);
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [paused, visible]);
+
+  return <div ref={ribbon} className="discipline-strip" aria-hidden="true">
     <div className="discipline-track">
       {[0, 1].map(copy => <div key={copy} className="discipline-inner">
-        {disciplines.map(name => <React.Fragment key={name}><span>{name}</span><i>✳</i></React.Fragment>)}
+        {disciplines.map(name => <React.Fragment key={name}><span>{name}</span>
+          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.5">
+            <path d="M10 0v20M0 10h20M3 3l14 14M3 17L17 3"/>
+          </svg>
+        </React.Fragment>)}
       </div>)}
     </div>
   </div>;
@@ -387,7 +443,7 @@ function App() {
     <main id="main">
       <Hero key={introRun} paused={paused} stage={heroStage} onStageChange={setHeroStage}/>
 
-      <DisciplineStrip/>
+      <DisciplineStrip paused={paused}/>
 
       <section className="section work-section" id="work">
         <div className="wrap">
