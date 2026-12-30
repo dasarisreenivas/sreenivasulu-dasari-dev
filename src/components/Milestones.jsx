@@ -1,6 +1,7 @@
+import BulgeScroll from './BulgeScroll.jsx';
 import MomentAnimation from './MomentAnimation.jsx';
 import { useRef, useState } from 'react';
-import { motion, useInView, useScroll } from 'motion/react';
+import { motion, useInView } from 'motion/react';
 import { Trophy, ChevronLeft, ChevronRight, X, BookOpen, Plus } from 'lucide-react';
 import './Milestones.css';
 
@@ -41,30 +42,33 @@ function PaperReader({ paused }) {
 function Checkpoint({ moment, index, paused, onResearch }) {
   const row = useRef(null);
   const visible = useInView(row, { margin: '120px 0px' });
-  const { scrollYProgress } = useScroll({ target: row, offset: ['start 55%', 'end 55%'] });
   const [id, label, title, description, alt] = moment;
   const curve = 'M50 0 Q140 25 50 50 T50 100';
   return <article ref={row} className={'checkpoint ' + id}>
     <div className="trail" aria-hidden="true">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none">
         <path d={curve} stroke="#45474a"/>
-        <motion.path d={curve} stroke="currentColor" style={{ pathLength: paused ? 1 : scrollYProgress }}/>
+        <path data-wave="" d={curve} stroke="currentColor"/>
       </svg>
       <span>0{index+1}</span>
     </div>
-    <MomentAnimation id={id} alt={alt} playing={visible && !paused}/>
-    <motion.div className="moment-copy" initial={false} animate={{ opacity: visible || paused ? 1 : 0, y: visible || paused ? 0 : 18 }} transition={{ duration: paused ? 0 : .4 }}>
-      <p className="eyebrow">{label}</p>
-      <h4>{title}</h4>
-      <p>{description}</p>
-      {id === 'paper' && <div className="paper-links"><PaperReader paused={paused}/><button className="text-link" onClick={onResearch}>Explore the research <Plus size={16}/></button></div>}
-    </motion.div>
+    <div data-bulge-content>
+      <MomentAnimation id={id} alt={alt} playing={visible && !paused}/>
+      <motion.div className="moment-copy" initial={false} animate={{ opacity: visible || paused ? 1 : 0, y: visible || paused ? 0 : 18 }} transition={{ duration: paused ? 0 : .4 }}>
+        <p className="eyebrow">{label}</p>
+        <h4>{title}</h4>
+        <p>{description}</p>
+        {id === 'paper' && <div className="paper-links"><PaperReader paused={paused}/><button className="text-link" onClick={onResearch}>Explore the research <Plus size={16}/></button></div>}
+      </motion.div>
+    </div>
   </article>;
 }
 
 export default function Milestones(props) {
   return <div className="moment-route">
     <h3 className="column-label"><Trophy size={19}/> Moments that matter</h3>
-    {moments.map((moment,index) => <Checkpoint key={moment[0]} {...props} moment={moment} index={index}/>)}
+    <BulgeScroll paused={props.paused}>
+      {moments.map((moment,index) => <Checkpoint key={moment[0]} moment={moment} index={index} {...props}/>)}
+    </BulgeScroll>
   </div>;
 }

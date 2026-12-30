@@ -41,3 +41,15 @@ dialog.paper-reader {margin:auto;padding:0;width:min(94vw,780px);height:91dvh;ma
   .moment-copy {padding:8px 0 18px}
   .moment-copy h4+p {font-size:.94rem}
 }
+.checkpoint > [data-bulge-content] { display:contents }
+.is-cylindrical .checkpoint { display:block; padding:0 }
+.is-cylindrical .checkpoint > [data-bulge-content] {
+  display:grid; grid-template-columns:1fr 14% 1fr; align-items:center; height:100%;
+}
+.is-cylindrical .trail { z-index:1; pointer-events:none }
+@media(max-width:720px) {
+  .is-cylindrical .checkpoint > [data-bulge-content] {
+    display:flex; flex-direction:column; justify-content:center; padding-left:52px;
+  }
+  .is-cylindrical .moment-frames { width:min(100%, 32svh, 300px) }
+}

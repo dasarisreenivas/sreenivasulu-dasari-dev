@@ -1,0 +1,19 @@
+.is-cylindrical > .bulge-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+}
+.is-cylindrical > .bulge-stage > * {
+  position: absolute;
+  inset: 0;
+  margin-block: auto;
+  height: var(--pitch, auto);
+  perspective: var(--depth, 1400px);
+  transform-origin: center;
+}
+.is-cylindrical [data-bulge-content] {
+  transform-origin: center;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}

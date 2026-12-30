@@ -393,3 +393,12 @@ html::-webkit-scrollbar,.id-window::-webkit-scrollbar {display:none}
   html:not([data-paused="true"]) .section-title .about-word:hover { transform: scale(1.09); text-shadow: none }
   .contact-section .section-title .about-word:hover { color: #39452b }
 }
+
+.about-section { overflow-x: clip }
+.floating-word { display: inline-block; vertical-align: baseline }
+@media (hover: hover) and (pointer: fine) {
+  .floating-word:hover { position: relative; z-index: 1 }
+}
+@media (prefers-reduced-motion: reduce), print {
+  .floating-word { transform: none !important; opacity: 1 !important; filter: none !important }
+}

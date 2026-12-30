@@ -1,0 +1,17 @@
+.is-helical > div {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+  perspective-origin: center;
+  isolation: isolate;
+}
+.is-helical > div > * {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  transform-origin: center;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}

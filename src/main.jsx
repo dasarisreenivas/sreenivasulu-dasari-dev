@@ -7,6 +7,8 @@ import { Radio, CodeXml, BookOpen, Github, Linkedin, Mail, Download, Copy, Check
 import SpotlightCard from './components/reactbits/SpotlightCard.jsx';
 import Magnet from './components/reactbits/Magnet.jsx';
 import Hero from './components/Hero.jsx';
+import FloatingWords from './components/FloatingWords.jsx';
+import HelixScroll from './components/HelixScroll.jsx';
 import ProjectReel from './components/ProjectReel.jsx';
 import './components/ProjectVisual.css';
 import Navigation from './components/Navigation.jsx';
@@ -392,8 +394,8 @@ function App() {
         <Reveal paused={paused}><div className="section-heading"><div><p className="eyebrow">SELECTED WORK</p><SectionTitle lead="Ideas, made" accent="real." paused={paused}/></div><p>Different challenges. The same curiosity. <br/>A few things I’ve put my thinking into.</p></div></Reveal>
         <div className="filter-row"><div className="project-filters" role="group" aria-label="Filter projects">{['All work', 'Full stack', 'AI & research'].map(filter => <button key={filter} className={category === filter ? 'filter active' : 'filter'} aria-pressed={category === filter} onClick={() => setCategory(filter)}>{filter}<span>{filterProjects(filter).length}</span></button>)}</div><span className="project-count" role="status">{visibleProjects.length} {visibleProjects.length === 1 ? 'project' : 'projects'} to explore</span></div>
         </div>
-        <div className="projects-grid">
-          {visibleProjects.map((project, index) => <Reveal key={project.id} paused={paused} className="project-wrap featured" delay={index * 0.05}>
+        <HelixScroll className="projects-grid" paused={paused}>
+          {visibleProjects.map(project => <div key={project.id} className="project-wrap featured">
             <SpotlightCard className={`project-card project-${project.id}`} spotlightColor="#c1a7ff" intensity={0.1} borderGlow={0} proximity={30} flare={false} smoothing={paused ? 0 : 0.3} style={{ '--spotlight-card-surface': '#18191b', '--spotlight-card-border': 'transparent' }}>
               <div className="project-media">
                 <ProjectReel kind={project.id} paused={paused || Boolean(selected)}/>
@@ -403,8 +405,8 @@ function App() {
                 <ProjectHighlight project={project}/>
               </div>
             </SpotlightCard>
-          </Reveal>)}
-        </div>
+          </div>)}
+        </HelixScroll>
         <div className="work-footer"><span>More experiments, commits, and ideas live on GitHub.</span><a className="text-link" href={profile.github} target="_blank" rel="noreferrer"><Github size={17}/> Visit my GitHub</a></div>
       </section>
 
@@ -416,7 +418,11 @@ function App() {
           <AboutCharacter paused={paused}/>
         </Reveal>
         <motion.div className="about-copy" initial={paused ? false : "hidden"} whileInView="shown" viewport={{ once: true, amount: .08 }}
-          variants={{ shown: { transition: { staggerChildren: paused ? 0 : .075 } } }}><motion.p variants={aboutReveal} className="about-statement"><Magnify>I like the space where</Magnify> <br/><span><Magnify>good engineering meets a meaningful problem.</Magnify></span></motion.p><motion.p variants={aboutReveal}><Magnify>My foundation is in Artificial Intelligence and Machine Learning at Mohan Babu University. My interests stretch across the stack: from responsive interfaces and Java backends to models that learn from more than one kind of signal.</Magnify></motion.p><motion.p variants={aboutReveal}><Magnify>I enjoy turning an idea into working software, understanding how the pieces connect, and making the next version better. Along the way, I use tools like ChatGPT, Codex, OpenCode, and Ollama to explore, learn, and build.</Magnify></motion.p><motion.div variants={aboutReveal} className="about-values"><span><Code2 size={18}/> <span><Magnify>Build with intention</Magnify></span></span><span><Sparkles size={18}/> <span><Magnify>Stay curious</Magnify></span></span><span><Heart size={18}/> <span><Magnify>Learn together</Magnify></span></span></motion.div><motion.a variants={aboutReveal} className="text-link about-resume" href={profile.resume} download>
+          variants={{ shown: { transition: { staggerChildren: paused ? 0 : .075 } } }}><motion.p variants={aboutReveal} className="about-statement"><Magnify>I like the space where</Magnify> <br/><span><Magnify>good engineering meets a meaningful problem.</Magnify></span></motion.p>
+          <FloatingWords paused={paused} text="My foundation is in Artificial Intelligence and Machine Learning at Mohan Babu University. My interests stretch across the stack: from responsive interfaces and Java backends to models that learn from more than one kind of signal."/>
+
+          <FloatingWords paused={paused} text="I enjoy turning an idea into working software, understanding how the pieces connect, and making the next version better. Along the way, I use tools like ChatGPT, Codex, OpenCode, and Ollama to explore, learn, and build."/>
+          <motion.div variants={aboutReveal} className="about-values"><span><Code2 size={18}/> <span><Magnify>Build with intention</Magnify></span></span><span><Sparkles size={18}/> <span><Magnify>Stay curious</Magnify></span></span><span><Heart size={18}/> <span><Magnify>Learn together</Magnify></span></span></motion.div><motion.a variants={aboutReveal} className="text-link about-resume" href={profile.resume} download>
             <span aria-hidden="true"><FileText size={18}/><Download size={18}/></span> Get the full résumé
           </motion.a></motion.div>
       </div></section>
