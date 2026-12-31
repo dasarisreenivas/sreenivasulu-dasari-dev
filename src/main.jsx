@@ -1,4 +1,4 @@
-import ToolkitLine from './components/ToolkitLine.jsx';
+import SkillsSection from './components/SkillsSection.jsx';
 import Milestones from './components/Milestones.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -483,7 +483,7 @@ function App() {
           </motion.a></motion.div>
       </div></section>
 
-      <section className="section wrap toolkit-section" id="toolkit"><Reveal paused={paused}><div className="section-heading"><div><p className="eyebrow">MY TOOLKIT</p><SectionTitle firstLine="The tools behind" lead="the" accent="thinking." paused={paused}/></div><p>A foundation in the fundamentals. <br/>Room for what comes next.</p></div></Reveal><ToolkitLine paused={paused}/></section>
+      <SkillsSection paused={paused}><SectionTitle lead="My" accent="Skills." paused={paused}/></SkillsSection>
 
       <section className="section wrap journey-section" id="journey"><Reveal paused={paused}><div className="section-heading"><div><p className="eyebrow">LEARNING & MILESTONES</p><SectionTitle firstLine="Every step" lead="adds" accent="something." paused={paused}/></div><p>A path shaped by study, <br/>experimentation, and teamwork.</p></div></Reveal><div className="journey-grid"><div className="education"><h3 className="column-label"><GraduationCap size={19}/> Education</h3><EducationRail paused={paused}/></div><Milestones paused={paused} onResearch={() => setSelected(projects[2])}/></div></section>
 

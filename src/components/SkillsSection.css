@@ -1,0 +1,61 @@
+.skills-section {
+  --paper:#0c0c0e;
+  --chip:#19191c;
+  --ink:#f2f1ed;
+  --stroke:#ffffff1a;
+  --fade:12%;
+  --height:76px;
+  --logo:36px;
+  --space:18px;
+  overflow:clip;
+  padding:clamp(40px,4.5vw,72px) 0;
+  background:var(--paper);
+  color:var(--ink);
+}
+[data-theme="light"] .skills-section {
+  --paper:#f7f6f3; --chip:white; --ink:#171717; --stroke:#00000014;
+}
+.skills-section .skills-heading {display:flex;align-items:center;justify-content:space-between;margin-bottom:clamp(16px,2vw,28px)}
+.skill-rail {padding-block:12px;user-select:none}
+.skill-rail + .skill-rail {margin-top:calc(var(--space) - 24px)}
+.skill-rail[data-drag=true] {touch-action:pan-y pinch-zoom;cursor:grab}
+.skill-rail[data-drag=true]:active {cursor:grabbing}
+.skill-rail[data-fade=true] {mask-image:linear-gradient(90deg,transparent,#000 var(--fade),#000 calc(100% - var(--fade)),transparent)}
+.skill-track,.skill-track ul {display:flex;width:max-content}
+.skill-track ul {list-style:none;margin:0;gap:var(--gap);padding:0 var(--gap) 0 0}
+.skill-chip {
+  display:flex;align-items:center;gap:14px;white-space:nowrap;
+  height:var(--height);padding-inline:26px;border-radius:16px;
+  background:var(--chip);border:1px solid var(--stroke);
+  font:500 20px/1 var(--heading);letter-spacing:-.025em;
+  transition:transform .38s cubic-bezier(.22,1,.36,1),background .35s,border-color .35s;
+}
+.skill-chip :is(img,svg) {
+  width:var(--logo);height:var(--logo);object-fit:contain;color:var(--brand);
+  filter:var(--invert,brightness(1)) saturate(.48);
+  transition:filter .35s,transform .38s cubic-bezier(.22,1,.36,1);
+}
+.github-mark {--invert:brightness(0) invert(1)}
+[data-theme="light"] .github-mark {--invert:brightness(0)}
+@media (hover:hover) and (pointer:fine) {
+  .skill-rail[data-hover=true] .skill-chip:hover {
+    transform:translate3d(0,-6px,25px) scale(1.06);
+    border-color:color-mix(in srgb,var(--brand) 50%,transparent);
+    background:color-mix(in srgb,var(--brand) 7%,var(--chip));
+  }
+  .skill-rail[data-hover=true] .skill-chip:hover :is(img,svg) {filter:var(--invert,none);transform:rotate(-7deg)}
+}
+@media(max-width:1024px) {
+  .skills-section {--height:64px;--logo:32px;--space:16px;--fade:9%}
+  .skill-track {--gap:16px}
+  .skill-chip {padding-inline:24px;font-size:19px}
+}
+@media(max-width:650px) {
+  .skills-section {--height:52px;--logo:26px;--space:12px;--fade:6%}
+  .skill-track {--gap:12px}
+  .skill-chip {padding-inline:18px;font-size:15px;gap:10px;border-radius:12px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .skill-rail[data-hover=true] .skill-chip:hover,
+  .skill-rail[data-hover=true] .skill-chip:hover :is(img,svg) {transform:none}
+}
