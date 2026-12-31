@@ -333,56 +333,10 @@ function ProjectDialog({ project, onClose, paused }) {
   </motion.dialog>;
 }
 
-// Smooth discrete mouse-wheel steps without taking over touch, trackpads,
-// horizontal card swipes or scrolling inside dialogs.
-function useWheelScroll(paused) {
-  useEffect(() => {
-    if (paused) return;
-    let frame = 0, target = 0, previous = 0, position = 0;
-    function stop() {
-      cancelAnimationFrame(frame);
-      frame = 0;
-    }
-    function step(now) {
-      const factor = 1 - Math.exp(-Math.max(1, now - previous) / 115);
-      previous = now;
-      position += (target - position)*factor;
-      const done = Math.abs(target-position) < 1;
-      window.scrollTo({top:done ? target : position, behavior:'instant'});
-      frame = done ? 0 : requestAnimationFrame(step);
-    }
-    function wheel(event) {
-      if (!event.cancelable || event.defaultPrevented || event.ctrlKey || event.shiftKey ||
-          Math.abs(event.deltaX) >= Math.abs(event.deltaY) || event.target.closest('dialog,textarea,select') ||
-          (event.deltaMode === 0 && Math.abs(event.deltaY) < 40)) {
-        stop();
-        return;
-      }
-      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1;
-      const delta = event.deltaY * unit;
-      if (!frame || delta * (target - scrollY) < 0) target = scrollY;
-      target = Math.max(0,Math.min(document.documentElement.scrollHeight-innerHeight,target+delta));
-      event.preventDefault();
-      if (!frame) {
-        position = window.scrollY;
-        previous = performance.now();
-        frame = requestAnimationFrame(step);
-      }
-    }
-    const events = new AbortController();
-    window.addEventListener('wheel',wheel,{passive:false,signal:events.signal});
-    for (const type of ['pointerdown','keydown','touchstart','hashchange']) {
-      window.addEventListener(type,stop,{passive:true,signal:events.signal});
-    }
-    return () => { stop(); events.abort(); };
-  },[paused]);
-}
-
 function App() {
   const reducedMotion = useReducedMotion();
   const [manualPause, setManualPause] = useState(false);
   const paused = Boolean(reducedMotion || manualPause);
-  useWheelScroll(paused);
   const [introRun, setIntroRun] = useState(0);
   const [heroStage, setHeroStage] = useState(() => {
     const atHome = !window.location.hash || window.location.hash === '#home';

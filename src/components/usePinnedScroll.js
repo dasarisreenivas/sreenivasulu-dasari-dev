@@ -20,9 +20,7 @@ function subscribe(handler) {
         return false;
       }
     });
-    shared.on('scroll', ScrollTrigger.update);
   }
-  return shared;
 }
 function unsubscribe(handler) {
   listeners.delete(handler);
@@ -113,7 +111,7 @@ export default function usePinnedScroll(count, paused, setup, smoothing, snappin
         const now = performance.now();
         const fresh = now - lastInput > 160;
         const leaving = dir > 0 ? y >= end - 1 : y <= start + 1;
-        if (leaving && !touching && (!moving || fresh)) {
+        if (leaving && !touching) {
           stop();
           return false;
         }
@@ -143,10 +141,10 @@ export default function usePinnedScroll(count, paused, setup, smoothing, snappin
       }
 
       measure();
-      const lenis = subscribe(input);
+      subscribe(input);
       function tick(time, ms) {
         if (!moving) return;
-        const dt = Math.min(.035, ms / 1000);
+        const dt = Math.min(.08, ms / 1000);
         const omega = 1 / (touching ? .035 : smoothing);
         const error = position - target;
         const c = velocity + omega * error;
@@ -158,7 +156,8 @@ export default function usePinnedScroll(count, paused, setup, smoothing, snappin
           moving = false;
           velocity = 0;
         }
-        lenis.scrollTo(position, { immediate: true });
+        // Let ScrollTrigger handle the native scroll event once per frame.
+        window.scrollTo({ top: position, behavior: 'instant' });
       }
       trigger = ScrollTrigger.create({
         trigger: section, start: 'top bottom', end: 'bottom top',
@@ -173,7 +172,7 @@ export default function usePinnedScroll(count, paused, setup, smoothing, snappin
           (scrollY-nativeEntry) * Math.sign(nativeEntry-touchOrigin) >= 0) {
           const boundary = nativeEntry;
           nativeEntry = null;
-          lenis.scrollTo(boundary, { immediate: true });
+          window.scrollTo({ top: boundary, behavior: 'instant' });
           return;
         }
         if (!moving && !touching && scrollY > start && scrollY < end) {
