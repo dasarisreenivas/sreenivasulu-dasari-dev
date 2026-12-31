@@ -38,7 +38,9 @@ export default function HelixScroll({
         item.style.transform = 'translate(-50%,-50%) translate3d(' + x + 'px,' + y + 'px,' + z +
           'px) rotateX(' + (-sine * rotationX) + 'deg) rotateY(' + (-sign * sine * turn) +
           'deg) rotateZ(' + (sign * sine * rotationZ) + 'deg) scale(' + scale + ')';
-        item.style.zIndex = Math.round(1000 - abs * 100);
+        // Stacking changes only when the nearest card changes.
+        const order = String(1000 - Math.round(abs));
+        if (item.style.zIndex !== order) item.style.zIndex = order;
         item.style.opacity = Math.max(0, Math.min(1, 1.3 - abs * .6));
         item.style.filter = enableDimming && abs > .01 ? 'brightness(' + (.65 + .35 * focus) + ')' : 'none';
         item.style.pointerEvents = abs > .65 ? 'none' : '';

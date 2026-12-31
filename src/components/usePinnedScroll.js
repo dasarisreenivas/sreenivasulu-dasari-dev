@@ -55,16 +55,19 @@ export default function usePinnedScroll(count, paused, setup, smoothing, snappin
         start = Math.round(section.getBoundingClientRect().top + window.scrollY);
         end = start + last * step;
       }
-      function paint() {
-        const y = window.scrollY;
+      function renderPosition(y) {
         const pinned = clamp(start, end, y);
         view.paint((pinned - start) / step, pinned - y);
+      }
+      function paint() {
+        if (!moving) renderPosition(window.scrollY);
       }
 
       // Use one physical scroll coordinate for the pin, snap and renderer.
       // Lenis normalizes input; GSAP's clock integrates the critical spring.
       function moveTo(y) {
         if (!moving) position = window.scrollY;
+        if ((y - position) * velocity < 0) velocity = 0;
         target = y;
         moving = true;
       }
@@ -145,7 +148,9 @@ export default function usePinnedScroll(count, paused, setup, smoothing, snappin
       function tick(time, ms) {
         if (!moving) return;
         const dt = Math.min(.08, ms / 1000);
-        const omega = 1 / (touching ? .035 : smoothing);
+        // Follow continuous gestures closely while retaining a longer ease for full steps.
+        const response = touching ? .014 : smoothing * .54;
+        const omega = 1 / response;
         const error = position - target;
         const c = velocity + omega * error;
         const decay = Math.exp(-omega * dt);
@@ -156,8 +161,10 @@ export default function usePinnedScroll(count, paused, setup, smoothing, snappin
           moving = false;
           velocity = 0;
         }
-        // Let ScrollTrigger handle the native scroll event once per frame.
+        // Paint from the fractional spring position on this frame. Native scroll
+        // events arrive later and can round to the same pixel over several frames.
         window.scrollTo({ top: position, behavior: 'instant' });
+        renderPosition(position);
       }
       trigger = ScrollTrigger.create({
         trigger: section, start: 'top bottom', end: 'bottom top',
